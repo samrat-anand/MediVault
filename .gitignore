@@ -17,6 +17,9 @@ frontend/dist/
 frontend/dist-ssr/
 *.local
 
+# Local Private Storage
+backend/storage/
+
 # Environment & Secrets
 .env
 .env.*

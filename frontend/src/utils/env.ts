@@ -15,5 +15,5 @@ export const env = {
   ),
   apiV1Prefix: '/api/v1',
   appName: 'MediVault AI',
-  stageLabel: 'Stage 2 — Auth & Profiles',
+  stageLabel: 'Stage 3 — Document Vault',
 } as const;

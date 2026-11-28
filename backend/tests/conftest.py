@@ -1,4 +1,5 @@
 from collections.abc import Generator
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -14,8 +15,12 @@ from app.main import create_app
 
 
 @pytest.fixture(autouse=True)
-def isolated_test_env(monkeypatch: pytest.MonkeyPatch) -> Generator[None, None, None]:
-    """Ensure tests run deterministically without real production credentials."""
+def isolated_test_env(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> Generator[None, None, None]:
+    """Ensure tests run deterministically without real production credentials or storage."""
+    storage_dir = tmp_path / "medical_documents"
     monkeypatch.setenv("APP_NAME", "MediVault AI")
     monkeypatch.setenv("APP_ENV", "test")
     monkeypatch.setenv("APP_VERSION", "0.1.0")
@@ -24,6 +29,8 @@ def isolated_test_env(monkeypatch: pytest.MonkeyPatch) -> Generator[None, None, 
     monkeypatch.setenv("SECRET_KEY", "test-only-secret-key-at-least-32-bytes-long")
     monkeypatch.setenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30")
     monkeypatch.setenv("CORS_ORIGINS", "http://localhost:5173")
+    monkeypatch.setenv("DOCUMENT_STORAGE_DIR", str(storage_dir))
+    monkeypatch.setenv("MAX_DOCUMENT_UPLOAD_BYTES", str(10 * 1024 * 1024))
     monkeypatch.delenv("DATABASE_URL", raising=False)
 
     get_settings.cache_clear()

@@ -5,6 +5,12 @@ from app.schemas.auth import (
     RegisterRequest,
     UserResponse,
 )
+from app.schemas.document import (
+    DocumentListResponse,
+    DocumentSummary,
+    DocumentUpdateRequest,
+    MedicalDocumentResponse,
+)
 from app.schemas.health import (
     ApiHealthResponse,
     DatabaseStatus,
@@ -20,8 +26,12 @@ __all__ = [
     "ApiHealthResponse",
     "AuthSessionResponse",
     "DatabaseStatus",
+    "DocumentListResponse",
+    "DocumentSummary",
+    "DocumentUpdateRequest",
     "HealthResponse",
     "LoginRequest",
+    "MedicalDocumentResponse",
     "MessageResponse",
     "PatientProfileResponse",
     "PatientProfileUpdateRequest",

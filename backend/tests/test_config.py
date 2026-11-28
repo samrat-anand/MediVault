@@ -34,9 +34,12 @@ def test_database_not_configured_without_url() -> None:
 
 def test_sqlalchemy_base_metadata_initialized() -> None:
     assert hasattr(Base, "metadata")
-    assert {"users", "patient_profiles", "revoked_tokens"}.issubset(
-        Base.metadata.tables.keys()
-    )
+    assert {
+        "users",
+        "patient_profiles",
+        "revoked_tokens",
+        "medical_documents",
+    }.issubset(Base.metadata.tables.keys())
 
 
 def test_unhandled_exception_returns_safe_json() -> None:

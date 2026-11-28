@@ -121,13 +121,20 @@ export function DashboardPage() {
                   Medical Records Vault
                 </h2>
                 <p className="mt-1 text-xs leading-relaxed text-ink-secondary">
-                  No medical documents are stored yet. Document upload, OCR
-                  extraction, and your chronological health timeline will be
-                  introduced in upcoming stages.
+                  Upload, organize, preview, and download your medical reports
+                  securely. OCR extraction and AI health timeline analytics
+                  will be introduced in upcoming stages.
                 </p>
+                <Link
+                  to="/records"
+                  className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 hover:text-navy-900"
+                >
+                  <span>Open Medical Records</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
               </div>
             </div>
-            <StatusBadge tone="info">Stage 3+ Planned</StatusBadge>
+            <StatusBadge tone="success">Vault Active</StatusBadge>
           </div>
         </Card>
 

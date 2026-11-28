@@ -8,6 +8,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base
 
 if TYPE_CHECKING:
+    from app.models.medical_document import MedicalDocument
     from app.models.patient_profile import PatientProfile
 
 
@@ -45,5 +46,9 @@ class User(Base):
     profile: Mapped[Optional["PatientProfile"]] = relationship(
         back_populates="user",
         uselist=False,
+        cascade="all, delete-orphan",
+    )
+    documents: Mapped[list["MedicalDocument"]] = relationship(
+        back_populates="user",
         cascade="all, delete-orphan",
     )

@@ -12,28 +12,35 @@ MediVault AI aims to unify these records into a single patient-centered digital 
 
 ---
 
-## Current Implementation Status (Stage 2)
+## Current Implementation Status (Stage 3)
 
-This repository is currently at **Stage 2: Authentication & Patient Profiles**.
+This repository is currently at **Stage 3: Medical Document Vault**.
 
-### Implemented in Stage 1 & Stage 2
+### Implemented in Stages 1–3
 - Modular monorepo structure separating `frontend/` and `backend/`.
 - React + Vite + TypeScript + Tailwind CSS v4 frontend with a healthcare SaaS design system and responsive navigation shell.
 - Cookie-based JWT authentication (`HttpOnly` access token cookie + double-submit CSRF protection) with Argon2id password hashing and server-side token revocation on logout.
-- SQLAlchemy models (`User`, `PatientProfile`, `RevokedToken`) and Alembic migration (`20261128_0001`).
-- Authentication and profile API endpoints:
-  - `POST /api/v1/auth/register`
-  - `POST /api/v1/auth/login`
-  - `GET /api/v1/auth/me`
-  - `POST /api/v1/auth/logout`
-  - `GET /api/v1/profile`
-  - `PATCH /api/v1/profile`
-- Protected frontend routes, `AuthProvider` session restoration, Login/Register pages, personalized Dashboard shell, and editable Patient Profile page.
-- Placeholder shells preserved for Medical Records (`/records`), Health Timeline (`/timeline`), Appointments (`/appointments`), Reminders (`/reminders`), and Settings (`/settings`).
-- Pytest suite covering health, config, registration, login, logout/session invalidation, CSRF protection, and cross-user profile isolation.
+- SQLAlchemy models (`User`, `PatientProfile`, `RevokedToken`, `MedicalDocument`) and Alembic migrations (`20261128_0001`, `20261128_0002`).
+- Authentication and profile API endpoints (`POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `GET /api/v1/auth/me`, `POST /api/v1/auth/logout`, `GET /api/v1/profile`, `PATCH /api/v1/profile`).
+- Private Medical Document Vault endpoints:
+  - `POST /api/v1/documents/upload` — multipart upload with filename sanitization, extension/MIME checks, magic-byte signature validation, and 10 MB size limit.
+  - `GET /api/v1/documents` — paginated listing with category filter, title/filename search, report date filter, sorting, and real vault summary counts.
+  - `GET /api/v1/documents/{document_id}` — metadata lookup.
+  - `GET /api/v1/documents/{document_id}/download` — ownership-checked attachment download.
+  - `GET /api/v1/documents/{document_id}/preview` — ownership-checked inline preview for PDF, JPG, JPEG, and PNG.
+  - `PATCH /api/v1/documents/{document_id}` — partial metadata editing (`title`, `category`, `report_date`, `description`).
+  - `DELETE /api/v1/documents/{document_id}` — confirmation-gated metadata and private file cleanup.
+- Full Medical Records UI (`/records`) with drag-and-drop upload progress, search/filtering, PDF & image preview modal, metadata editor, and delete confirmation dialog.
+- Placeholder shells preserved for Health Timeline (`/timeline`), Appointments (`/appointments`), Reminders (`/reminders`), and Settings (`/settings`).
+- Pytest suite covering health, config, auth, profiles, and document vault operations.
+
+### Document Vault Configuration & Security
+- **Supported Categories**: Blood Test Reports, Prescriptions, X-Rays & Scans, Discharge Summaries, Consultation Reports, Vaccination Records, Other Medical Documents.
+- **Supported Formats**: PDF (`%PDF-`), JPG/JPEG (`\xff\xd8\xff`), PNG (`\x89PNG\r\n\x1a\n`).
+- **Max Upload Size**: 10 MB default (`MAX_DOCUMENT_UPLOAD_BYTES=10485760`).
+- **Private Storage**: Files are saved outside the frontend directory under `DOCUMENT_STORAGE_DIR` (default `backend/storage/medical_documents/<user_id>/<uuid>.<ext>`), never exposed as a static directory, and served only after session and ownership checks with `X-Content-Type-Options: nosniff` and `Cache-Control: private, no-store`.
 
 ### Planned for Future Stages (Not Yet Implemented)
-- Medical document upload, storage, and search
 - OCR and Gemini AI clinical data extraction
 - Chronological health timeline data model and UI
 - Appointment scheduling and medication/follow-up reminder workflows
@@ -157,6 +164,8 @@ MediVault/
    - `DATABASE_URL`: PostgreSQL connection string using the `postgresql+psycopg://` dialect
    - `CORS_ORIGINS`: Comma-separated list of explicit allowed frontend origins (e.g. `http://localhost:5173,http://127.0.0.1:5173`; never `*`)
    - `VITE_API_BASE_URL`: Backend URL used by the Vite frontend (default `http://localhost:8000`)
+   - `DOCUMENT_STORAGE_DIR`: Private local directory for uploaded medical documents (default `storage/medical_documents`)
+   - `MAX_DOCUMENT_UPLOAD_BYTES`: Maximum file upload size in bytes (default `10485760` / 10 MB)
 
 > **Note:** `frontend/vite.config.ts` is configured with `envDir` pointing to the repository root, and `backend/app/core/config.py` resolves the root `.env` automatically. Never commit `.env` to Git.
 
@@ -173,7 +182,7 @@ MediVault/
    ```env
    DATABASE_URL=postgresql+psycopg://<user>:<password>@localhost:5432/medivault_db
    ```
-4. Run Alembic migrations from `backend/` to create the `users`, `patient_profiles`, and `revoked_tokens` tables:
+4. Run Alembic migrations from `backend/` to create the `users`, `patient_profiles`, `revoked_tokens`, and `medical_documents` tables:
    ```bash
    alembic upgrade head
    ```
